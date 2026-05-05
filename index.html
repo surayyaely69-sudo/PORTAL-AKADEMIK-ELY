@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portal Akademik – Dosen PAI | UIN STS Jambi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --burgundy:        #6D1A2E;
+      --burgundy-deep:   #4A0E1D;
+      --burgundy-mid:    #8B2240;
+      --burgundy-light:  #C25C7A;
+      --burgundy-pale:   #F5E8EC;
+      --gold:            #C9A84C;
+      --gold-light:      #E8C97A;
+      --cream:           #FDF8F2;
+      --text-dark:       #2A0A12;
+      --text-mid:        #5C2030;
+      --white:           #FFFFFF;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Raleway', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 9999; opacity: .35;
+    }
+
+    /* ── FLOATING PARTICLES ── */
+    .particles { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+    .particle {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: var(--gold);
+      border-radius: 50%;
+      opacity: 0;
+      animation: floatUp var(--dur, 8s) var(--delay, 0s) infinite ease-in-out;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+      10%  { opacity: .6; }
+      90%  { opacity: .2; }
+      100% { transform: translateY(-10vh) translateX(var(--drift, 30px)) scale(1.5); opacity: 0; }
+    }
+
+    /* ── HERO ── */
+    header {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--burgundy-deep) 0%, var(--burgundy) 45%, var(--burgundy-mid) 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      padding: 2rem;
+    }
+
+    /* Decorative arcs */
+    header::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px;
+      border: 1px solid rgba(201,168,76,.18);
+      border-radius: 50%;
+      top: -200px; right: -200px;
+      animation: rotateSlow 30s linear infinite;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border: 1px solid rgba(201,168,76,.12);
+      border-radius: 50%;
+      bottom: -150px; left: -150px;
+      animation: rotateSlow 40s linear infinite reverse;
+    }
+    @keyframes rotateSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Islamic geometric ornament */
+    .geo-ornament {
+      position: absolute;
+      opacity: .06;
+      animation: pulsate 6s ease-in-out infinite;
+    }
+    .geo-ornament.top-left  { top: 5%; left: 3%; width: 220px; }
+    .geo-ornament.bot-right { bottom: 5%; right: 3%; width: 180px; transform: rotate(45deg); }
+    @keyframes pulsate {
+      0%, 100% { opacity: .06; transform: scale(1); }
+      50%       { opacity: .12; transform: scale(1.05); }
+    }
+    .geo-ornament.bot-right {
+      animation: pulsate2 7s ease-in-out infinite;
+    }
+    @keyframes pulsate2 {
+      0%, 100% { opacity: .06; transform: rotate(45deg) scale(1); }
+      50%       { opacity: .12; transform: rotate(45deg) scale(1.05); }
+    }
+
+    .bismillah {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      color: var(--gold-light);
+      letter-spacing: .2em;
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeDown .8s .3s forwards;
+    }
+
+    .avatar-ring {
+      position: relative;
+      width: 140px; height: 140px;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp .9s .5s forwards;
+    }
+    .avatar-ring::before {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      background: conic-gradient(var(--gold) 0deg, var(--gold-light) 90deg, transparent 180deg, var(--gold) 360deg);
+      animation: spinRing 4s linear infinite;
+    }
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+    .avatar-inner {
+      position: relative; z-index: 2;
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--burgundy-mid), var(--burgundy-deep));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.5rem;
+      border: 3px solid var(--burgundy-deep);
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.1;
+      margin-bottom: .6rem;
+      opacity: 0;
+      animation: fadeUp .9s .7s forwards;
+    }
+    .hero-title span { color: var(--gold-light); }
+
+    .hero-subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      font-style: italic;
+      color: rgba(255,255,255,.75);
+      margin-bottom: .5rem;
+      opacity: 0;
+      animation: fadeUp .9s .9s forwards;
+    }
+
+    .hero-inst {
+      font-size: .82rem;
+      font-weight: 500;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp .9s 1.1s forwards;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      display: flex; flex-direction: column; align-items: center; gap: .4rem;
+      color: rgba(255,255,255,.45);
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      animation: bounce 2s ease-in-out infinite;
+    }
+    .scroll-hint svg { width: 22px; opacity: .6; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(6px); }
+    }
+
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:none; } }
+    @keyframes fadeDown { from { opacity:0; transform:translateY(-18px); } to { opacity:1; transform:none; } }
+
+    /* ── DIVIDER ── */
+    .ornate-divider {
+      text-align: center;
+      padding: 2rem 0;
+      color: var(--gold);
+      font-size: 1.8rem;
+      letter-spacing: .5em;
+      position: relative;
+    }
+    .ornate-divider::before,
+    .ornate-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%; width: 30%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .ornate-divider::before { left: 5%; }
+    .ornate-divider::after  { right: 5%; }
+
+    /* ── SECTION WRAPPER ── */
+    section { padding: 5rem 1.5rem; }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+    .section-label {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--burgundy-light);
+      display: block;
+      margin-bottom: .6rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      color: var(--burgundy-deep);
+      line-height: 1.2;
+    }
+    .section-title em { color: var(--burgundy-light); font-style: italic; }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+    #about::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+      background: linear-gradient(180deg, var(--gold), var(--burgundy), var(--gold));
+    }
+
+    .about-grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.8fr;
+      gap: 3rem;
+      align-items: start;
+    }
+    @media(max-width:650px) { .about-grid { grid-template-columns: 1fr; } }
+
+    .about-card {
+      background: linear-gradient(135deg, var(--burgundy-deep), var(--burgundy));
+      border-radius: 18px;
+      padding: 2.2rem;
+      color: var(--white);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(74,14,29,.35);
+    }
+    .about-card::after {
+      content: '✦';
+      position: absolute;
+      font-size: 8rem;
+      color: rgba(255,255,255,.04);
+      bottom: -1.5rem; right: -1.5rem;
+    }
+    .about-card .initial {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.12);
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--gold-light);
+      margin: 0 auto 1rem;
+    }
+    .about-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      margin-bottom: .3rem;
+    }
+    .about-card p {
+      font-size: .82rem;
+      color: rgba(255,255,255,.7);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      line-height: 1.6;
+    }
+    .about-card .badge {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: .3rem .9rem;
+      border: 1px solid var(--gold);
+      border-radius: 30px;
+      font-size: .7rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .about-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--burgundy-deep);
+      margin-bottom: 1rem;
+    }
+    .about-text p {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      line-height: 1.9;
+      color: var(--text-mid);
+      margin-bottom: 1rem;
+    }
+    .info-pills { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
+    .pill {
+      padding: .35rem 1rem;
+      border-radius: 30px;
+      font-size: .75rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .pill-gold    { background: var(--gold); color: var(--burgundy-deep); }
+    .pill-outline { border: 1.5px solid var(--burgundy-mid); color: var(--burgundy-mid); }
+
+    /* ── SERVICES / LAYANAN ── */
+    #layanan { background: var(--burgundy-pale); }
+
+    .cards-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.6rem;
+    }
+
+    .service-card {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 2rem 1.8rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(109,26,46,.08);
+      transition: transform .35s cubic-bezier(.23,1,.32,1), box-shadow .35s;
+      cursor: default;
+      border-top: 4px solid transparent;
+      border-image: linear-gradient(90deg, var(--gold), var(--burgundy-light)) 1;
+    }
+    .service-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(109,26,46,.18);
+    }
+    .service-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(109,26,46,.03) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .card-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--burgundy), var(--burgundy-mid));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 6px 18px rgba(109,26,46,.28);
+    }
+    .service-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.18rem;
+      color: var(--burgundy-deep);
+      margin-bottom: .5rem;
+    }
+    .service-card p {
+      font-size: .85rem;
+      line-height: 1.7;
+      color: #7a4050;
+      margin-bottom: 1.4rem;
+    }
+    .card-link {
+      display: inline-flex; align-items: center; gap: .4rem;
+      text-decoration: none;
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      padding: .5rem 1.2rem;
+      border: 1.5px solid var(--burgundy);
+      border-radius: 30px;
+      transition: background .25s, color .25s;
+    }
+    .card-link:hover { background: var(--burgundy); color: var(--white); }
+    .card-link svg { width: 14px; transition: transform .25s; }
+    .card-link:hover svg { transform: translateX(3px); }
+
+    /* ── QUICK LINKS ── */
+    #links { background: var(--white); }
+
+    .links-wrap {
+      max-width: 850px;
+      margin: 0 auto;
+      display: flex; flex-direction: column; gap: 1rem;
+    }
+
+    .link-row {
+      display: flex; align-items: center;
+      padding: 1.2rem 1.8rem;
+      border-radius: 14px;
+      background: var(--white);
+      border: 1.5px solid rgba(109,26,46,.12);
+      text-decoration: none;
+      gap: 1.2rem;
+      transition: background .25s, border-color .25s, transform .25s;
+      box-shadow: 0 4px 16px rgba(109,26,46,.05);
+    }
+    .link-row:hover {
+      background: var(--burgundy-deep);
+      border-color: var(--burgundy-deep);
+      transform: translateX(6px);
+    }
+    .link-row:hover .lr-title { color: var(--white); }
+    .link-row:hover .lr-sub   { color: rgba(255,255,255,.6); }
+    .link-row:hover .lr-icon  { background: rgba(255,255,255,.15); }
+    .link-row:hover .lr-arrow { color: var(--gold-light); }
+
+    .lr-icon {
+      width: 48px; height: 48px; flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--burgundy-pale);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      transition: background .25s;
+    }
+    .lr-text { flex: 1; }
+    .lr-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--burgundy-deep);
+      margin-bottom: .15rem;
+      transition: color .25s;
+    }
+    .lr-sub {
+      font-size: .76rem;
+      color: #9a6070;
+      transition: color .25s;
+      letter-spacing: .05em;
+    }
+    .lr-arrow {
+      font-size: 1.3rem;
+      color: var(--burgundy-light);
+      transition: color .25s;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--burgundy-deep);
+      color: rgba(255,255,255,.55);
+      text-align: center;
+      padding: 3rem 1.5rem;
+      font-size: .8rem;
+      line-height: 1.9;
+      position: relative;
+    }
+    footer::before {
+      content: '';
+      display: block;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin-bottom: 2rem;
+    }
+    footer strong { color: var(--gold-light); }
+    footer .arabic {
+      font-size: 1.4rem;
+      color: rgba(255,255,255,.3);
+      letter-spacing: .1em;
+      margin-top: 1rem;
+    }
+
+    /* ── REVEAL ANIMATION ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--burgundy); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- FLOATING PARTICLES -->
+<div class="particles" id="particles"></div>
+
+<!-- ══════════ HERO ══════════ -->
+<header>
+  <!-- Islamic geometric SVGs -->
+  <svg class="geo-ornament top-left" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="100,0 120,70 195,70 135,113 155,183 100,140 45,183 65,113 5,70 80,70" fill="white"/>
+    <circle cx="100" cy="100" r="45" stroke="white" stroke-width="2" fill="none"/>
+    <circle cx="100" cy="100" r="70" stroke="white" stroke-width="1" fill="none" stroke-dasharray="4 4"/>
+  </svg>
+  <svg class="geo-ornament bot-right" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="30" y="30" width="140" height="140" stroke="white" stroke-width="2" fill="none" transform="rotate(45 100 100)"/>
+    <rect x="50" y="50" width="100" height="100" stroke="white" stroke-width="1" fill="none" transform="rotate(45 100 100)"/>
+    <circle cx="100" cy="100" r="30" stroke="white" stroke-width="2" fill="none"/>
+  </svg>
+
+  <p class="bismillah">﷽</p>
+
+  <div class="avatar-ring">
+    <div class="avatar-inner">📚</div>
+  </div>
+
+  <h1 class="hero-title">Portal <span>Akademik</span></h1>
+  <p class="hero-subtitle">Dosen Pendidikan Agama Islam</p>
+  <p class="hero-inst">Fakultas Tarbiyah dan Keguruan &nbsp;·&nbsp; UIN Sulthan Thaha Saifuddin Jambi</p>
+
+  <div class="scroll-hint">
+    <span>Gulir ke bawah</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 5v14M5 12l7 7 7-7"/>
+    </svg>
+  </div>
+</header>
+
+<!-- ══════════ ORNATE DIVIDER ══════════ -->
+<div class="ornate-divider">✦ ✦ ✦</div>
+
+<!-- ══════════ ABOUT ══════════ -->
+<section id="about">
+  <div class="about-grid">
+    <div class="reveal">
+      <div class="about-card">
+        <div class="initial">د</div>
+        <h3>Dosen PAI</h3>
+        <p>Pendidikan Agama Islam<br/>Fakultas Tarbiyah dan Keguruan</p>
+        <span class="badge">UIN STS Jambi</span>
+      </div>
+    </div>
+    <div class="about-text reveal" style="transition-delay:.15s">
+      <h2>Selamat Datang di Portal Akademik</h2>
+      <p>
+        Portal ini hadir sebagai ruang digital yang menghubungkan civitas akademika dengan berbagai layanan administrasi dan akademik. Semoga setiap langkah dalam perjalanan ilmu ini senantiasa diberkahi dan memberi manfaat.
+      </p>
+      <p>
+        <em>"Tuntutlah ilmu, sesungguhnya menuntut ilmu adalah pendekatan diri kepada Allah."</em>
+      </p>
+      <div class="info-pills">
+        <span class="pill pill-gold">PAI</span>
+        <span class="pill pill-outline">Tarbiyah & Keguruan</span>
+        <span class="pill pill-outline">UIN STS Jambi</span>
+        <span class="pill pill-outline">Akademik</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ LAYANAN FORM ══════════ -->
+<section id="layanan">
+  <div class="section-header reveal">
+    <span class="section-label">Layanan Digital</span>
+    <h2 class="section-title">Formulir <em>Akademik</em></h2>
+  </div>
+  <div class="cards-grid">
+
+    <div class="service-card reveal" style="transition-delay:.05s">
+      <div class="card-icon">🎓</div>
+      <h3>Ujian Munaqasyah</h3>
+      <p>Pendaftaran dan pengajuan berkas untuk pelaksanaan ujian munaqasyah / sidang skripsi mahasiswa.</p>
+      <a class="card-link" href="https://forms.gle/uxMh9sv2XBjWfvFE8" target="_blank" rel="noopener">
+        Buka Formulir
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.12s">
+      <div class="card-icon">📋</div>
+      <h3>Ujian Seminar Proposal</h3>
+      <p>Formulir pengajuan seminar proposal penelitian skripsi bagi mahasiswa bimbingan.</p>
+      <a class="card-link" href="https://forms.gle/c2irPJnY8apWAKo1A" target="_blank" rel="noopener">
+        Buka Formulir
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.19s">
+      <div class="card-icon">👨‍🏫</div>
+      <h3>Penunjukan Dosen Pembimbing</h3>
+      <p>Pengajuan permohonan penunjukan dosen pembimbing skripsi sesuai bidang kajian.</p>
+      <a class="card-link" href="https://forms.gle/RCBSLRLTnvMrJznZ7" target="_blank" rel="noopener">
+        Buka Formulir
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.26s">
+      <div class="card-icon">📝</div>
+      <h3>Ujian Komprehensif</h3>
+      <p>Formulir pendaftaran ujian komprehensif untuk menguji kemampuan akademik mahasiswa.</p>
+      <a class="card-link" href="https://forms.gle/unzSSydS9gYsWYLK6" target="_blank" rel="noopener">
+        Buka Formulir
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="service-card reveal" style="transition-delay:.33s">
+      <div class="card-icon">🔬</div>
+      <h3>Validator Penelitian</h3>
+      <p>Pengajuan validasi instrumen dan kelayakan penelitian skripsi oleh dosen ahli.</p>
+      <a class="card-link" href="https://forms.gle/V4ABUZhGAywXf1oBA" target="_blank" rel="noopener">
+        Buka Formulir
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════ QUICK LINKS ══════════ -->
+<section id="links">
+  <div class="section-header reveal">
+    <span class="section-label">Akses Cepat</span>
+    <h2 class="section-title">Tautan <em>Langsung</em></h2>
+  </div>
+  <div class="links-wrap">
+
+    <a class="link-row reveal" href="https://forms.gle/uxMh9sv2XBjWfvFE8" target="_blank" rel="noopener" style="transition-delay:.05s">
+      <div class="lr-icon">🎓</div>
+      <div class="lr-text">
+        <div class="lr-title">Ujian Munaqasyah</div>
+        <div class="lr-sub">forms.gle/uxMh9sv2XBjWfvFE8</div>
+      </div>
+      <span class="lr-arrow">→</span>
+    </a>
+
+    <a class="link-row reveal" href="https://forms.gle/c2irPJnY8apWAKo1A" target="_blank" rel="noopener" style="transition-delay:.1s">
+      <div class="lr-icon">📋</div>
+      <div class="lr-text">
+        <div class="lr-title">Ujian Seminar Proposal</div>
+        <div class="lr-sub">forms.gle/c2irPJnY8apWAKo1A</div>
+      </div>
+      <span class="lr-arrow">→</span>
+    </a>
+
+    <a class="link-row reveal" href="https://forms.gle/RCBSLRLTnvMrJznZ7" target="_blank" rel="noopener" style="transition-delay:.15s">
+      <div class="lr-icon">👨‍🏫</div>
+      <div class="lr-text">
+        <div class="lr-title">Penunjukan Dosen Pembimbing</div>
+        <div class="lr-sub">forms.gle/RCBSLRLTnvMrJznZ7</div>
+      </div>
+      <span class="lr-arrow">→</span>
+    </a>
+
+    <a class="link-row reveal" href="https://forms.gle/unzSSydS9gYsWYLK6" target="_blank" rel="noopener" style="transition-delay:.2s">
+      <div class="lr-icon">📝</div>
+      <div class="lr-text">
+        <div class="lr-title">Ujian Komprehensif</div>
+        <div class="lr-sub">forms.gle/unzSSydS9gYsWYLK6</div>
+      </div>
+      <span class="lr-arrow">→</span>
+    </a>
+
+    <a class="link-row reveal" href="https://forms.gle/V4ABUZhGAywXf1oBA" target="_blank" rel="noopener" style="transition-delay:.25s">
+      <div class="lr-icon">🔬</div>
+      <div class="lr-text">
+        <div class="lr-title">Validator Penelitian</div>
+        <div class="lr-sub">forms.gle/V4ABUZhGAywXf1oBA</div>
+      </div>
+      <span class="lr-arrow">→</span>
+    </a>
+
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <p><strong>Portal Akademik Dosen PAI</strong></p>
+  <p>Fakultas Tarbiyah dan Keguruan</p>
+  <p>Universitas Islam Negeri Sulthan Thaha Saifuddin Jambi</p>
+  <p style="margin-top:.8rem; color:rgba(255,255,255,.3); font-size:.73rem;">
+    Jl. Jambi – Muara Bulian KM. 16, Simpang Sungai Duren, Jambi
+  </p>
+  <div class="arabic">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+</footer>
+
+<script>
+  /* ── PARTICLES ── */
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      --dur: ${6 + Math.random() * 10}s;
+      --delay: ${Math.random() * 10}s;
+      --drift: ${(Math.random() - .5) * 80}px;
+      width: ${1 + Math.random() * 3}px;
+      height: ${1 + Math.random() * 3}px;
+    `;
+    container.appendChild(p);
+  }
+
+  /* ── SCROLL REVEAL ── */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
